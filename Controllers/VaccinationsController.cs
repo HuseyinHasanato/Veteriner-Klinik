@@ -1,0 +1,11 @@
+using Microsoft.AspNetCore.Authorization;using Microsoft.AspNetCore.Mvc;using Microsoft.EntityFrameworkCore;using System.Security.Claims;using VeterinerKlinik.Data;using VeterinerKlinik.Models;
+namespace VeterinerKlinik.Controllers;
+[Authorize] public class VaccinationsController(AppDbContext db):Controller{
+ public async Task<IActionResult> Index(){var q=db.Vaccinations.Include(v=>v.Pet).AsQueryable();if(!User.IsInRole("Admin"))q=q.Where(v=>v.Pet!.OwnerId==User.FindFirstValue(ClaimTypes.NameIdentifier));return View(await q.OrderBy(v=>v.NextDoseAt).ToListAsync());}
+ public async Task<IActionResult> Create(){ViewBag.Pets=await db.Pets.Where(p=>User.IsInRole("Admin")||p.OwnerId==User.FindFirstValue(ClaimTypes.NameIdentifier)).ToListAsync();return View(new Vaccination());}
+ [HttpPost,ValidateAntiForgeryToken] public async Task<IActionResult> Create(Vaccination v){var owns=await db.Pets.AnyAsync(p=>p.Id==v.PetId&&(User.IsInRole("Admin")||p.OwnerId==User.FindFirstValue(ClaimTypes.NameIdentifier)));if(!owns)return Forbid();if(!ModelState.IsValid){ViewBag.Pets=await db.Pets.ToListAsync();return View(v);}db.Vaccinations.Add(v);await db.SaveChangesAsync();return RedirectToAction(nameof(Index));}
+ public async Task<IActionResult> Edit(int id){var v=await Owned().FirstOrDefaultAsync(x=>x.Id==id);if(v==null)return NotFound();ViewBag.Pets=await db.Pets.ToListAsync();return View(v);}
+ [HttpPost,ValidateAntiForgeryToken] public async Task<IActionResult> Edit(int id,Vaccination input){var v=await Owned().FirstOrDefaultAsync(x=>x.Id==id);if(v==null)return NotFound();if(!ModelState.IsValid){ViewBag.Pets=await db.Pets.ToListAsync();return View(input);}v.VaccineName=input.VaccineName;v.GivenAt=input.GivenAt;v.NextDoseAt=input.NextDoseAt;v.Notes=input.Notes;await db.SaveChangesAsync();return RedirectToAction(nameof(Index));}
+ [HttpPost,ValidateAntiForgeryToken] public async Task<IActionResult> Delete(int id){var v=await Owned().FirstOrDefaultAsync(x=>x.Id==id);if(v==null)return NotFound();db.Vaccinations.Remove(v);await db.SaveChangesAsync();return RedirectToAction(nameof(Index));}
+ private IQueryable<Vaccination> Owned()=>User.IsInRole("Admin")?db.Vaccinations:db.Vaccinations.Where(v=>v.Pet!.OwnerId==User.FindFirstValue(ClaimTypes.NameIdentifier));
+}

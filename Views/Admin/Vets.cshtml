@@ -1,0 +1,23 @@
+@model IEnumerable<Vet>
+@{ ViewData["Title"] = "Veteriner Yönetimi"; }
+<h2 class="mb-3">Veteriner Yönetimi</h2>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+<div class="card shadow-sm mb-4"><div class="card-header fw-bold">Yeni Veteriner ve Giriş Hesabı Oluştur</div><div class="card-body">
+<form asp-action="SaveVet" method="post" class="row g-3">
+ @Html.AntiForgeryToken()
+ <input type="hidden" name="Id" value="0" />
+ <div class="col-md-4"><label class="form-label">Ad Soyad</label><input name="FullName" class="form-control" maxlength="100" required /></div>
+ <div class="col-md-4"><label class="form-label">E-posta / Kullanıcı adı</label><input name="Email" type="email" class="form-control" required /></div>
+ <div class="col-md-4"><label class="form-label">İlk giriş şifresi</label><input name="password" type="password" class="form-control" minlength="6" autocomplete="new-password" required /></div>
+ <div class="col-md-4"><label class="form-label">Uzmanlık Alanı</label><select name="Specialty" class="form-select"><option>Küçük Hayvanlar</option><option>Egzotik Hayvanlar</option><option>Cerrahi</option><option>Dermatoloji</option><option>Genel Veterinerlik</option></select></div>
+ <div class="col-md-4"><label class="form-label">Çalışma Günleri</label><input name="AvailableDays" class="form-control" value="1,2,3,4,5,6" required /><small class="text-muted">0=Pazar, 1=Pazartesi, 2=Salı, 3=Çarşamba, 4=Perşembe, 5=Cuma, 6=Cumartesi</small></div>
+ <div class="col-md-2"><label class="form-label">Başlangıç</label><input name="StartTime" type="time" class="form-control" value="09:00" required /></div>
+ <div class="col-md-2"><label class="form-label">Bitiş</label><input name="EndTime" type="time" class="form-control" value="18:00" required /></div>
+ <div class="col-12"><button class="btn btn-success">Veteriner + Giriş Hesabı Oluştur</button></div>
+</form></div></div>
+<div class="card shadow-sm"><div class="card-header fw-bold">Kayıtlı Veterinerler</div><div class="table-responsive"><table class="table table-striped align-middle mb-0"><thead><tr><th>Ad Soyad</th><th>E-posta</th><th>Uzmanlık</th><th>Günler</th><th>Saat</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+@foreach (var v in Model) { <tr>
+<td colspan="6"><form asp-action="SaveVet" method="post" class="row g-2 align-items-center">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@v.Id"/><input type="hidden" name="Email" value="@v.Email"/><div class="col-md-2"><input name="FullName" value="@v.FullName" class="form-control form-control-sm" required/></div><div class="col-md-2"><input value="@v.Email" class="form-control form-control-sm" disabled/></div><div class="col-md-2"><input name="Specialty" value="@v.Specialty" class="form-control form-control-sm"/></div><div class="col-md-2"><input name="AvailableDays" value="@v.AvailableDays" class="form-control form-control-sm" required/></div><div class="col-md-1"><input name="StartTime" type="time" value="@v.StartTime.ToString(@"hh\:mm")" class="form-control form-control-sm" required/></div><div class="col-md-1"><input name="EndTime" type="time" value="@v.EndTime.ToString(@"hh\:mm")" class="form-control form-control-sm" required/></div><div class="col-md-2"><input type="hidden" name="IsActive" value="@(v.IsActive ? "true" : "false")"/><button class="btn btn-sm btn-outline-primary">Güncelle</button></div></form></td>
+<td><form asp-action="DeleteVet" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@v.Id"/><button class="btn btn-sm btn-outline-danger" @(v.IsActive ? "" : "disabled")>Pasifleştir</button></form></td></tr> }
+</tbody></table></div></div>

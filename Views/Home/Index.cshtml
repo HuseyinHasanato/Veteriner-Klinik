@@ -1,0 +1,38 @@
+@{ ViewData["Title"] = "Ana Sayfa"; }
+<section class="hero mb-4">
+    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Veteriner"))
+    {
+        <h1 class="display-5 fw-bold">Hoş geldiniz, Dr. @ViewBag.VetDisplayName!</h1>
+        <p class="lead">Veteriner panelinize hoş geldiniz. Size atanmış randevuları inceleyebilir, muayene notlarını yönetebilirsiniz.</p>
+        <a class="btn btn-light btn-lg" asp-controller="Appointments" asp-action="Index">Randevularımı Görüntüle</a>
+    }
+    else if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+    {
+        <h1 class="display-5 fw-bold">Hoş geldiniz, Yönetici!</h1>
+        <p class="lead">Klinik, veteriner, hizmet ve randevu yönetimini buradan takip edebilirsiniz.</p>
+        <a class="btn btn-light btn-lg" asp-controller="Admin" asp-action="Index">Yönetim Paneline Git</a>
+    }
+    else if (User.Identity?.IsAuthenticated == true)
+    {
+        <h1 class="display-5 fw-bold">Hoş geldiniz, @User.Identity.Name!</h1>
+        <p class="lead">Minik dostlarınızın randevularını, aşı takvimini ve sağlık geçmişini tek yerden yönetin.</p>
+        <a class="btn btn-light btn-lg" asp-controller="Appointments" asp-action="Create">Randevu Al</a>
+    }
+    else
+    {
+        <h1 class="display-5 fw-bold">Minik dostlarınız emin ellerde.</h1>
+        <p class="lead">Veteriner randevularınızı, aşı takviminizi ve sağlık geçmişinizi tek yerden yönetin.</p>
+        <a class="btn btn-light btn-lg" asp-controller="Account" asp-action="Register">Hemen Üye Ol</a>
+    }
+</section>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat"><div>Evcil Hayvan</div><strong>@ViewBag.Pets</strong></div></div>
+    <div class="col-md-3"><div class="stat"><div>Veteriner</div><strong>@ViewBag.Vets</strong></div></div>
+    <div class="col-md-3"><div class="stat"><div>Randevu</div><strong>@ViewBag.Appointments</strong></div></div>
+    <div class="col-md-3"><div class="stat"><div>Hizmet</div><strong>@ViewBag.Services</strong></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-md-4"><div class="panel p-4 h-100"><h5>🐶 Hasta Takibi</h5><p>Hayvanlarınızın tür, ırk, doğum tarihi ve kilo bilgilerini yönetin.</p></div></div>
+    <div class="col-md-4"><div class="panel p-4 h-100"><h5>💉 Aşı Takvimi</h5><p>Yapılan aşıları ve yaklaşan doz tarihlerini takip edin.</p></div></div>
+    <div class="col-md-4"><div class="panel p-4 h-100"><h5>📅 Akıllı Randevu</h5><p>Veteriner müsaitliği ve hizmet süresine göre çakışmasız randevu oluşturun.</p></div></div>
+</div>

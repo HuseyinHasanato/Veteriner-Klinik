@@ -1,0 +1,21 @@
+VETCARE - BASLANGIC
+
+1) ZIP dosyasini tamamen bir klasore cikartin.
+2) Bilgisayarda .NET 10 SDK kurulu olmalidir.
+3) calistir.bat dosyasina cift tiklayin veya terminalde:
+   dotnet restore
+   dotnet build
+   dotnet run
+4) Terminalde yazan localhost adresini tarayicida acin.
+
+Ilk Admin hesabi:
+E-posta: G211210581@sakarya.edu.tr
+Sifre: sau
+
+Yeni veteriner eklemek icin Admin ile giris yapin > Yonetim > Veteriner Yonetimi.
+Yeni veteriner kaydinda e-posta ve en az 6 karakterli ilk sifre girin.
+Sistem Identity giris hesabini ve Veteriner rolunu otomatik olusturup veteriner profiline baglar.
+Mevcut bir Uye hesabinin e-postasi kullanilirsa sifresi korunur ve hesaba Veteriner rolu de eklenir.
+
+Not: .NET SDK bu paketleme ortaminda bulunmadigi icin dotnet build ve gercek tarayici/MCP testi burada yapilamadi.
+Teslimden once README'deki kontrol listesini uygulayin.
