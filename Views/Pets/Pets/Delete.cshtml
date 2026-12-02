@@ -1,0 +1,2 @@
+@model Pet
+@{ViewData["Title"]="Hayvan Sil";}<div class="form-card"><h3>@Model.Name silinsin mi?</h3><form method="post">@Html.AntiForgeryToken()<button class="btn btn-danger">Sil</button><a asp-action="Index" class="btn btn-secondary">Vazgeç</a></form></div>
